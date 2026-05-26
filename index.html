@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infraestructura Verde · Vedado Habanero</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde-oscuro: #1a3a2a;
+    --verde-medio: #2d6a4f;
+    --verde-claro: #52b788;
+    --verde-lima: #95d5b2;
+    --crema: #f8f4e9;
+    --arena: #e9e0cc;
+    --ocre: #c9a84c;
+    --coral: #e76f51;
+    --azul-mar: #219ebc;
+    --gris-texto: #2d3436;
+    --blanco: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--verde-oscuro);
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--crema);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d2218 0%, #1a3a2a 50%, #0d2a1e 100%);
+    padding: 48px 40px 36px;
+    border-bottom: 2px solid var(--verde-claro);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(82,183,136,0.15) 0%, transparent 70%);
+  }
+  .header-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--verde-claro);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--crema);
+  }
+  .header h1 span { color: var(--verde-claro); }
+  .header-sub {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--verde-lima);
+    font-weight: 300;
+    max-width: 680px;
+    line-height: 1.6;
+  }
+  .header-meta {
+    margin-top: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    background: rgba(82,183,136,0.15);
+    border: 1px solid rgba(82,183,136,0.3);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--verde-lima);
+    letter-spacing: 1px;
+  }
+
+  /* LEYENDA */
+  .legend-bar {
+    background: #0d2218;
+    padding: 16px 40px;
+    border-bottom: 1px solid rgba(82,183,136,0.2);
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--verde-claro);
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--arena);
+  }
+  .score-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-5 { background: #52b788; box-shadow: 0 0 6px rgba(82,183,136,0.8); }
+  .dot-4 { background: #95d5b2; }
+  .dot-3 { background: #c9a84c; }
+  .dot-2 { background: #e9c46a; }
+  .dot-1 { background: #e76f51; }
+
+  /* FILTROS */
+  .filters {
+    background: #142d20;
+    padding: 14px 40px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid rgba(82,183,136,0.3);
+    color: var(--verde-lima);
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--verde-medio);
+    border-color: var(--verde-claro);
+    color: var(--crema);
+  }
+
+  /* TABLA CONTENEDOR */
+  .table-container {
+    padding: 24px 20px 40px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 1400px;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-size: 12.5px;
+  }
+
+  thead th {
+    background: #0d2218;
+    padding: 12px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--verde-claro);
+    text-align: left;
+    border-bottom: 2px solid var(--verde-medio);
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+  }
+  thead th:first-child { border-radius: 6px 0 0 0; padding-left: 16px; }
+  thead th:last-child { border-radius: 0 6px 0 0; }
+
+  tbody tr {
+    background: rgba(255,255,255,0.03);
+    transition: all 0.25s ease;
+    cursor: default;
+  }
+  tbody tr:hover {
+    background: rgba(82,183,136,0.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 11px 10px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+  td:first-child { padding-left: 16px; border-radius: 6px 0 0 6px; }
+  td:last-child { border-radius: 0 6px 6px 0; }
+
+  /* RANKING */
+  .rank-cell {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+    width: 40px;
+  }
+  .rank-1 { color: #ffd700; text-shadow: 0 0 12px rgba(255,215,0,0.5); }
+  .rank-2 { color: #e0e0e0; }
+  .rank-3 { color: #cd7f32; }
+  .rank-other { color: rgba(255,255,255,0.3); font-size: 16px; }
+
+  /* NOMBRE */
+  .name-common {
+    font-weight: 500;
+    color: var(--crema);
+    font-size: 13px;
+  }
+  .name-scientific {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--verde-lima);
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .badge-tree { background: rgba(82,183,136,0.2); color: var(--verde-claro); border: 1px solid rgba(82,183,136,0.3); }
+  .badge-shrub { background: rgba(149,213,178,0.15); color: var(--verde-lima); border: 1px solid rgba(149,213,178,0.25); }
+  .badge-herb { background: rgba(201,168,76,0.15); color: var(--ocre); border: 1px solid rgba(201,168,76,0.25); }
+  .badge-palm { background: rgba(33,158,188,0.2); color: #74d7ee; border: 1px solid rgba(33,158,188,0.3); }
+
+  /* ICONOS BOLEANOS */
+  .check { color: var(--verde-claro); font-size: 16px; }
+  .cross { color: rgba(255,255,255,0.2); font-size: 14px; }
+  .warn { color: var(--ocre); font-size: 15px; }
+  .danger { color: var(--coral); font-size: 15px; }
+
+  /* SCORE STARS */
+  .score-bar {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+  }
+  .star {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+  .star.filled { background: var(--verde-claro); box-shadow: 0 0 4px rgba(82,183,136,0.6); }
+  .star.filled-4 { background: var(--verde-lima); }
+  .star.filled-3 { background: var(--ocre); }
+
+  /* TOTAL SCORE */
+  .total-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .score-high { color: var(--verde-claro); text-shadow: 0 0 8px rgba(82,183,136,0.4); }
+  .score-mid { color: var(--ocre); }
+  .score-low { color: var(--coral); }
+
+  /* USO RECOMENDADO */
+  .uso-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    margin: 1px;
+    white-space: nowrap;
+  }
+  .uso-parterre { background: rgba(82,183,136,0.2); color: var(--verde-claro); border: 1px solid rgba(82,183,136,0.3); }
+  .uso-juegos { background: rgba(33,158,188,0.2); color: #74d7ee; border: 1px solid rgba(33,158,188,0.3); }
+  .uso-borde { background: rgba(201,168,76,0.15); color: var(--ocre); border: 1px solid rgba(201,168,76,0.25); }
+  .uso-no { background: rgba(231,111,81,0.1); color: #f4a261; border: 1px solid rgba(231,111,81,0.2); }
+
+  /* FRUTO */
+  .fruto-ok { color: var(--verde-lima); font-size: 11px; }
+  .fruto-toxico { color: var(--coral); font-size: 11px; font-weight: 500; }
+  .fruto-ornamental { color: var(--ocre); font-size: 11px; }
+
+  /* SALINIDAD */
+  .sal-bar {
+    display: flex;
+    gap: 2px;
+  }
+  .sal-seg {
+    width: 10px; height: 6px; border-radius: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+  .sal-seg.filled { background: var(--azul-mar); }
+
+  /* NOTAS */
+  .nota {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.5);
+    font-style: italic;
+    max-width: 180px;
+    line-height: 1.4;
+  }
+
+  /* FOOTER */
+  .footer {
+    background: #0d2218;
+    padding: 24px 40px;
+    border-top: 2px solid var(--verde-medio);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .footer-block h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--verde-claro);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .footer-block p, .footer-block li {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    list-style: none;
+    padding-left: 0;
+  }
+  .footer-block li::before {
+    content: '→ ';
+    color: var(--verde-claro);
+  }
+  .watermark {
+    text-align: center;
+    padding: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.15);
+    letter-spacing: 2px;
+  }
+
+  /* TOOLTIP */
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%; left: 50%;
+    transform: translateX(-50%);
+    background: #0d2218;
+    border: 1px solid var(--verde-medio);
+    color: var(--crema);
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 999;
+    pointer-events: none;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-style: normal;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--verde-claro);
+    padding: 20px 40px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(82,183,136,0.4), transparent);
+  }
+
+  @media (max-width: 768px) {
+    .header, .legend-bar, .filters, .footer { padding-left: 16px; padding-right: 16px; }
+    .table-container { padding: 12px 8px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-tag">// Infraestructura Verde Urbana · Evaluación Técnica</div>
+  <h1>Especies Nativas de Cuba<br><span>para el Vedado Habanero</span></h1>
+  <div class="header-sub">
+    Evaluación ecosistémica de 26 especies nativas para su implementación en parterres urbanos y zonas de juego infantil en el Vedado, considerando la proximidad al Malecón (~600 m) y las condiciones edafoclimáticas costeras del contexto habanero.
+  </div>
+  <div class="header-meta">
+    <span class="meta-pill">📍 El Vedado, La Habana</span>
+    <span class="meta-pill">🌊 ~600 m del Malecón</span>
+    <span class="meta-pill">☀️ Clima tropical de sabana</span>
+    <span class="meta-pill">26 Especies evaluadas</span>
+    <span class="meta-pill">🌿 Criterios: 8 variables</span>
+  </div>
+</div>
+
+<!-- LEYENDA -->
+<div class="legend-bar">
+  <span class="legend-title">Ranking:</span>
+  <span class="legend-item"><span class="score-dot dot-5"></span> Excelente (9–10)</span>
+  <span class="legend-item"><span class="score-dot dot-4"></span> Muy bueno (7–8)</span>
+  <span class="legend-item"><span class="score-dot dot-3"></span> Bueno (5–6)</span>
+  <span class="legend-item"><span class="score-dot dot-2"></span> Regular (3–4)</span>
+  <span class="legend-item"><span class="score-dot dot-1"></span> No recomendado (1–2)</span>
+</div>
+
+<!-- FILTROS -->
+<div class="filters">
+  <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--verde-claro);letter-spacing:1px;align-self:center;">FILTRAR:</span>
+  <button class="filter-btn active" onclick="filterTable('all')">Todas</button>
+  <button class="filter-btn" onclick="filterTable('parterre')">Parterre urbano</button>
+  <button class="filter-btn" onclick="filterTable('juegos')">Zona infantil</button>
+  <button class="filter-btn" onclick="filterTable('top')">Top 10</button>
+  <button class="filter-btn" onclick="filterTable('notox')">Sin toxicidad</button>
+  <button class="filter-btn" onclick="filterTable('evergr')">Perennifolios</button>
+</div>
+
+<!-- TABLA -->
+<div class="table-container">
+<table id="mainTable">
+  <thead>
+    <tr>
+      <th style="width:42px">#</th>
+      <th style="width:160px">Nombre común /<br>Nombre científico</th>
+      <th style="width:70px">Forma biológica</th>
+      <th style="width:55px" data-tip="Altura máxima aproximada en contexto urbano">Altura</th>
+      <th style="width:60px" data-tip="Perennifolio = mantiene follaje todo el año">Perennifolio</th>
+      <th style="width:80px" data-tip="Tolerancia a la salinidad costera (1-5 gotas)">Tolerancia<br>salina</th>
+      <th style="width:80px" data-tip="¿Apto para plantar en parterre como árbol urbano?">Parterre<br>urbano</th>
+      <th style="width:80px" data-tip="¿Apto para zonas de juego infantil? (considera toxicidad, espinas, raíces)">Zona<br>infantil</th>
+      <th style="width:55px" data-tip="Presencia de floración ornamental o atractiva">Floración</th>
+      <th style="width:120px" data-tip="Tipo de fruto y nivel de toxicidad">Fruto /<br>Toxicidad</th>
+      <th style="width:90px" data-tip="Beneficios para fauna urbana: aves, insectos, polinizadores">Biodiversidad<br>urbana</th>
+      <th style="width:90px" data-tip="Servicios ecosistémicos principales">Serv. ecosistémicos<br>clave</th>
+      <th style="width:45px" data-tip="Puntuación total / 10">Score<br>/10</th>
+      <th style="width:170px">Notas técnicas</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- 1. CAOBA -->
+    <tr data-rank="1" data-parterre="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-1">1</div></td>
+      <td><div class="name-common">Caoba</div><div class="name-scientific">Swietenia mahagoni</div></td>
+      <td><span class="badge badge-tree">Árbol</span></td>
+      <td>15–20 m</td>
+      <td><span class="check" data-tip="Subperennifolio, pierde hoja brevemente">✦</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ No ideal</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="fruto-ok">Cápsula leñosa · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Sombra, sumidero CO₂, captura lluvia, identidad paisajística</td>
+      <td><div class="total-score score-high">9.5</div></td>
+      <td><div class="nota">Especie emblemática. Copa frondosa, sombra excepcional. Raíces profundas, compatibles con parterre amplio ≥3 m. Árbol nacional de Cuba. Protegida.</div></td>
+    </tr>
+
+    <!-- 2. GUAYACÁN -->
+    <tr data-rank="2" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-2">2</div></td>
+      <td><div class="name-common">Guayacán</div><div class="name-scientific">Guaiacum officinale</div></td>
+      <td><span class="badge badge-tree">Árbol</span></td>
+      <td>6–10 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Violeta-azul</span></td>
+      <td><span class="fruto-ok">Cápsula anaranjada · Semilla no tóxica</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Sombra moderada, polinizadores, identidad floral, resistencia costera</td>
+      <td><div class="total-score score-high">9.5</div></td>
+      <td><div class="nota">Árbol nacional de Jamaica, endémico caribeño. Florece espectacularmente. Porte compacto ideal para aceras. En peligro: plantarlo es conservación ex situ.</div></td>
+    </tr>
+
+    <!-- 3. SABICÚ -->
+    <tr data-rank="3" data-parterre="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-3">3</div></td>
+      <td><div class="name-common">Sabicú</div><div class="name-scientific">Lysiloma sabicu</div></td>
+      <td><span class="badge badge-tree">Árbol</span></td>
+      <td>10–18 m</td>
+      <td><span class="check" data-tip="Subperennifolio, caducifolio breve">✦</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ No ideal</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="fruto-ok">Vaina leñosa · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Fijación N₂, sombra, refugio avifauna, madera valiosa</td>
+      <td><div class="total-score score-high">9.0</div></td>
+      <td><div class="nota">Leguminosa fijadora de nitrógeno. Copa amplia y densa. Endémico cubano. Excelente para parterres anchos. Raíces potentes: respetar 3 m a la calzada.</div></td>
+    </tr>
+
+    <!-- 4. GUAYACANCILLO -->
+    <tr data-rank="4" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">4</div></td>
+      <td><div class="name-common">Guayacancillo</div><div class="name-scientific">Guaiacum sanctum</div></td>
+      <td><span class="badge badge-tree">Árbol/Arbusto</span></td>
+      <td>4–8 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Azul-violeta</span></td>
+      <td><span class="fruto-ok">Cápsula · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Polinizadores, escala humana agradable, sombra media</td>
+      <td><div class="total-score score-high">9.0</div></td>
+      <td><div class="nota">Similar al Guayacán pero de porte menor: ideal junto a área de juegos. CR en UICN. Sin espinas. Madera durísima (lignum vitae), lento crecimiento.</div></td>
+    </tr>
+
+    <!-- 5. HIBISCO DE COSTA -->
+    <tr data-rank="5" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">5</div></td>
+      <td><div class="name-common">Hibisco de costa / Majagua</div><div class="name-scientific">Talipariti tiliaceum subsp. pernambucensis</div></td>
+      <td><span class="badge badge-tree">Árbol</span></td>
+      <td>6–12 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Amarilla-roja</span></td>
+      <td><span class="fruto-ok">Cápsula pilosa · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Muy alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Barrera sónica y salina, néctar para colibríes, fijación costera</td>
+      <td><div class="total-score score-high">9.0</div></td>
+      <td><div class="nota">Excelente resistencia al viento marino. Floración diaria espectacular. Sin frutos tóxicos, sin espinas. Primera línea costera. Copa densa y acogedora.</div></td>
+    </tr>
+
+    <!-- 6. SAÚCO AMARILLO -->
+    <tr data-rank="6" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">6</div></td>
+      <td><div class="name-common">Saúco amarillo</div><div class="name-scientific">Tecoma stans</div></td>
+      <td><span class="badge badge-shrub">Arbusto/Árbol pequeño</span></td>
+      <td>3–6 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Amarilla vistosa</span></td>
+      <td><span class="fruto-ok">Vaina delgada · Leve toxicidad (raíz)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Néctar abundante para colibríes, mariposas; floración casi continua</td>
+      <td><div class="total-score score-high">8.5</div></td>
+      <td><div class="nota">Floración casi continua todo el año. Magnífico para biodiversidad. Raíz con alcaloides (no ingerir), pero partes aéreas seguras para niños en contacto normal.</div></td>
+    </tr>
+
+    <!-- 7. GUANO DE COSTA -->
+    <tr data-rank="7" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">7</div></td>
+      <td><div class="name-common">Guano de costa</div><div class="name-scientific">Thrinax radiata</div></td>
+      <td><span class="badge badge-palm">Palma</span></td>
+      <td>5–10 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Pequeña, blanca</span></td>
+      <td><span class="fruto-ok">Drupa blanca · No tóxico (comestible aves)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Alimento aves, sombrilla ligera, identidad paisajística costera</td>
+      <td><div class="total-score score-high">8.5</div></td>
+      <td><div class="nota">Palma nativa excepcional para el Vedado. Sistema radical no agresivo. Ideal en grupos cerca de juegos. Frutos apetecidos por columbiformes. Resistente a huracanes.</div></td>
+    </tr>
+
+    <!-- 8. SABAL -->
+    <tr data-rank="8" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">8</div></td>
+      <td><div class="name-common">Sabal / Palma Sabal</div><div class="name-scientific">Sabal palmetto</div></td>
+      <td><span class="badge badge-palm">Palma</span></td>
+      <td>10–15 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Blanca, fragante</span></td>
+      <td><span class="fruto-ok">Drupa negra pequeña · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Barrera costera, alimento fauna, identidad caribeña</td>
+      <td><div class="total-score score-high">8.5</div></td>
+      <td><div class="nota">Excelente resistencia a vientos huracanados. Raíz fibrosa profunda no invasiva. Fruto buscado por aves. Muy robusta. Porte elegante en alineaciones.</div></td>
+    </tr>
+
+    <!-- 9. PONASÍ -->
+    <tr data-rank="9" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">9</div></td>
+      <td><div class="name-common">Ponasí / Coralillo</div><div class="name-scientific">Hamelia patens</div></td>
+      <td><span class="badge badge-shrub">Arbusto</span></td>
+      <td>2–4 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde/Seto</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Naranja-roja</span></td>
+      <td><span class="fruto-ok">Baya negra-morada · No tóxico (comestible aves)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Muy alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Néctar para colibríes, fruto para aves, floración continua</td>
+      <td><div class="total-score score-high">8.0</div></td>
+      <td><div class="nota">Imán de biodiversidad. Colibríes y zorzales la frecuentan. No tóxico, sin espinas. Perfecto como arbusto bordeando zona de juegos. Floración todo el año.</div></td>
+    </tr>
+
+    <!-- 10. HICACO -->
+    <tr data-rank="10" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">10</div></td>
+      <td><div class="name-common">Hicaco</div><div class="name-scientific">Chrysobalanus icaco</div></td>
+      <td><span class="badge badge-shrub">Arbusto/Árbol peq.</span></td>
+      <td>3–6 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde/Seto</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:rgba(255,255,255,0.4)">Pequeña, blanca</span></td>
+      <td><span class="fruto-ok">Drupa comestible (blanca-morada) · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Fijación litoral, fruto comestible para niños y fauna</td>
+      <td><div class="total-score score-high">8.0</div></td>
+      <td><div class="nota">Fruto comestible dulce, ideal donde hay niños. Muy halófilo. Excelente para borde de parterre costero. Sin espinas. Compacto y manejable.</div></td>
+    </tr>
+
+    <!-- 11. ABEY MACHO / JACARANDA -->
+    <tr data-rank="11" data-parterre="1" data-evergr="0">
+      <td><div class="rank-cell rank-other">11</div></td>
+      <td><div class="name-common">Abey macho / Jacaranda cubana</div><div class="name-scientific">Jacaranda caerulea</div></td>
+      <td><span class="badge badge-tree">Árbol</span></td>
+      <td>8–15 m</td>
+      <td><span class="cross">✗</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Caducifolio</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Baja-media</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ Con reservas</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Azul-violeta</span></td>
+      <td><span class="fruto-ok">Cápsula leñosa · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Espectáculo visual, polinizadores, cobertura dosel</td>
+      <td><div class="total-score score-mid">7.5</div></td>
+      <td><div class="nota">Especie endémica cubana diferente a la J. mimosifolia introducida. Floración lila impactante. Mediana tolerancia a sal. Ubicar en zona interior del Vedado.</div></td>
+    </tr>
+
+    <!-- 12. CÚRBANA -->
+    <tr data-rank="12" data-parterre="1" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">12</div></td>
+      <td><div class="name-common">Cúrbana / Canela de costa</div><div class="name-scientific">Canella winterana</div></td>
+      <td><span class="badge badge-tree">Árbol pequeño</span></td>
+      <td>4–8 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Pequeña, roja</span></td>
+      <td><span class="fruto-ok">Baya roja · No tóxico (comestible aves)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Aroma terapéutico, fruto para aves, porte compacto ideal</td>
+      <td><div class="total-score score-mid">7.5</div></td>
+      <td><div class="nota">Corteza muy aromática (canela caribeña). Fruto apetecido por cotorras y tórtolas. Porte manejable, sin espinas. Buen candidato para parterre estrecho.</div></td>
+    </tr>
+
+    <!-- 13. CAREICILLO DE MONTE -->
+    <tr data-rank="13" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">13</div></td>
+      <td><div class="name-common">Careicillo de monte</div><div class="name-scientific">Rondeletia odorata subsp. odorata</div></td>
+      <td><span class="badge badge-shrub">Arbusto</span></td>
+      <td>1.5–3 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde/Seto</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Naranja-roja, fragante</span></td>
+      <td><span class="fruto-ok">Cápsula pequeña · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Néctar para polinizadores, fragancia, escala humana</td>
+      <td><div class="total-score score-mid">7.5</div></td>
+      <td><div class="nota">Endémico cubano. Flores muy fragantes que atraen polinizadores. Excelente borde decorativo en zona de juegos. Sin espinas. Fácil mantenimiento.</div></td>
+    </tr>
+
+    <!-- 14. JAGUA DE MAR -->
+    <tr data-rank="14" data-parterre="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">14</div></td>
+      <td><div class="name-common">Jagua de mar</div><div class="name-scientific">Casasia clusiifolia</div></td>
+      <td><span class="badge badge-shrub">Arbusto/Árbol peq.</span></td>
+      <td>2–5 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ Con reservas</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Blanca, aromática</span></td>
+      <td><span class="fruto-ok">Drupa negra · No tóxico (usado en medicina)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Fijación de dunas urbanas, fruto medicinal, alta halofilia</td>
+      <td><div class="total-score score-mid">7.0</div></td>
+      <td><div class="nota">Muy tolerante a la salinidad y la sequía. Flores blancas fragantes. Fruto negro medicinal. Puede usarse en primer frente costero del parterre.</div></td>
+    </tr>
+
+    <!-- 15. BARREHORNO -->
+    <tr data-rank="15" data-parterre="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">15</div></td>
+      <td><div class="name-common">Barrehorno</div><div class="name-scientific">Guapira discolor</div></td>
+      <td><span class="badge badge-tree">Árbol pequeño</span></td>
+      <td>4–8 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ Con reservas</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="fruto-ok">Drupa roja · No tóxico (fruto aves)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Alimento frugivoros, sombra secundaria, cobertura litoral</td>
+      <td><div class="total-score score-mid">7.0</div></td>
+      <td><div class="nota">Especie poco conocida pero valiosa. Fruto rojo apetecido por aves. Madera con propiedades especiales. Bueno en contextos más interiores del Vedado.</div></td>
+    </tr>
+
+    <!-- 16. LIRIOS DE COSTA -->
+    <tr data-rank="16" data-juegos="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">16</div></td>
+      <td><div class="name-common">Lirios de costa / Franchipán nativo</div><div class="name-scientific">Plumeria sericifolia, P. emarginata</div></td>
+      <td><span class="badge badge-tree">Árbol pequeño</span></td>
+      <td>3–6 m</td>
+      <td><span class="cross">✗</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Caducifolio</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Juegos</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Blanca, muy fragante</span></td>
+      <td><span class="warn" data-tip="La savia lechosa puede irritar piel y mucosas, aunque no es gravemente tóxico">⚠</span> <span class="fruto-ornamental">Folículo ornamental · Savia irritante</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media-alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Aroma terapéutico, polinizadores nocturnos, identidad tropical</td>
+      <td><div class="total-score score-mid">7.0</div></td>
+      <td><div class="nota">Fragrancia incomparable. Savia irritante: no peligrosa si no se frota en ojos. Ubicar alejado del alcance fácil de niños pequeños. Caducifolio en seco.</div></td>
+    </tr>
+
+    <!-- 17. ARANDELA -->
+    <tr data-rank="17" data-parterre="1" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">17</div></td>
+      <td><div class="name-common">Arandela</div><div class="name-scientific">Pithecellobium keyense</div></td>
+      <td><span class="badge badge-tree">Árbol/Arbusto</span></td>
+      <td>3–8 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-parterre">✔ Parterre</span></td>
+      <td><span class="uso-badge uso-no">⚠ Espinas pequeñas</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="fruto-ok">Vaina con arilo rojo · No tóxico (atrae aves)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Fijación N₂, arilo para aves, tolerancia rocosa litoral</td>
+      <td><div class="total-score score-mid">6.5</div></td>
+      <td><div class="nota">Leguminosa halófila. Arilo rojo del fruto atrae aves tropicales. Espinas pequeñas: evitar en zona infantil directa. Excelente para parterre.</div></td>
+    </tr>
+
+    <!-- 18. MATE DE COSTA -->
+    <tr data-rank="18" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">18</div></td>
+      <td><div class="name-common">Mate de costa</div><div class="name-scientific">Suriana maritima</div></td>
+      <td><span class="badge badge-shrub">Arbusto bajo</span></td>
+      <td>0.5–1.5 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde costero</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Bajo riesgo</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Amarilla pequeña</span></td>
+      <td><span class="fruto-ok">Drupa pequeña · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Fijación de suelo arenoso, barrera antisal, cobertura de borde</td>
+      <td><div class="total-score score-mid">6.5</div></td>
+      <td><div class="nota">Pionera costera. Ideal para primera línea de parterre expuesto al aerosol marino. Porte bajo, no da sombra pero protege el suelo y otras plantas.</div></td>
+    </tr>
+
+    <!-- 19. AVELLANO DE COSTA -->
+    <tr data-rank="19" data-evergr="1">
+      <td><div class="rank-cell rank-other">19</div></td>
+      <td><div class="name-common">Avellano de costa</div><div class="name-scientific">Omphalea trichotoma</div></td>
+      <td><span class="badge badge-shrub">Arbusto/Liana</span></td>
+      <td>2–5 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde</span></td>
+      <td><span class="uso-badge uso-no">✗ No recom.</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="danger">⚠</span> <span class="fruto-toxico">Semilla TÓXICA (cianuro) · No apto niños</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Larvas de mariposas (Limacodidae), cobertura litoral</td>
+      <td><div class="total-score score-mid">5.5</div></td>
+      <td><div class="nota">Planta huésped de mariposas endémicas, valor ecológico. PERO semilla con compuestos cianogénicos: EXCLUIR de zonas infantiles. Solo en parterres bien delimitados.</div></td>
+    </tr>
+
+    <!-- 20. VOMITEL BLANCO -->
+    <tr data-rank="20" data-evergr="1">
+      <td><div class="rank-cell rank-other">20</div></td>
+      <td><div class="name-common">Vomitel blanco</div><div class="name-scientific">Cordia galeottiana</div></td>
+      <td><span class="badge badge-tree">Árbol pequeño</span></td>
+      <td>4–8 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde interior</span></td>
+      <td><span class="uso-badge uso-no">⚠ Con reservas</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Blanca, en cimas</span></td>
+      <td><span class="fruto-ok">Drupa · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Néctar, fruto aves, cobertura interior</td>
+      <td><div class="total-score score-mid">5.5</div></td>
+      <td><div class="nota">Nombre popular poco atractivo pero planta útil. Flor nectarífera. Mediana tolerancia salina; mejor en interior del barrio. Drupa jugosa para avifauna.</div></td>
+    </tr>
+
+    <!-- 21. SALVIA DE PLAYA -->
+    <tr data-rank="21" data-evergr="1" data-notox="1">
+      <td><div class="rank-cell rank-other">21</div></td>
+      <td><div class="name-common">Salvia de playa</div><div class="name-scientific">Verbesina angulata</div></td>
+      <td><span class="badge badge-shrub">Arbusto herb.</span></td>
+      <td>0.5–1.5 m</td>
+      <td><span class="cross" data-tip="Herbácea, comportamiento anual-perenne">✦</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Relleno de borde</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Bajo riesgo</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Amarilla, tipo margarita</span></td>
+      <td><span class="fruto-ok">Aquenio alado · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Alta (polinizadores)</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Polinizadores (mariposas, abejas), cobertura rápida</td>
+      <td><div class="total-score score-mid">5.5</div></td>
+      <td><div class="nota">Excelente atractora de mariposas y abejas. Relleno herbáceo de bajo mantenimiento. No aporta sombra. Útil como cobertura bajo árboles mayores.</div></td>
+    </tr>
+
+    <!-- 22. RASCABARRIGA -->
+    <tr data-rank="22" data-evergr="1">
+      <td><div class="rank-cell rank-other">22</div></td>
+      <td><div class="name-common">Rascabarriga</div><div class="name-scientific">Espadaea amoena</div></td>
+      <td><span class="badge badge-tree">Árbol pequeño</span></td>
+      <td>3–6 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Baja-media</span></td>
+      <td><span class="uso-badge uso-borde">✔ Interior</span></td>
+      <td><span class="uso-badge uso-no">⚠ Con reservas</span></td>
+      <td><span class="check">✔</span></td>
+      <td><span class="fruto-ok">Baya · No tóxico</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Endémico cubano, valor patrimonial, fauna especializada</td>
+      <td><div class="total-score score-mid">5.0</div></td>
+      <td><div class="nota">Género monotípico endémico cubano. Valor de conservación muy alto. Tricomas foliares irritantes al contacto (nombre popular). Mejor en zonas interiores lejos del tránsito infantil.</div></td>
+    </tr>
+
+    <!-- 23. LIRIO TARARACO -->
+    <tr data-rank="23" data-juegos="1" data-notox="1">
+      <td><div class="rank-cell rank-other">23</div></td>
+      <td><div class="name-common">Lirio tararaco</div><div class="name-scientific">Hymenocallis arenicola</div></td>
+      <td><span class="badge badge-herb">Herbácea bulbosa</span></td>
+      <td>0.4–0.7 m</td>
+      <td><span class="cross">✗</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Decidua estacional</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Muy alta</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde bajo</span></td>
+      <td><span class="uso-badge uso-juegos">✔ Ornamental</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Blanca, estacional</span></td>
+      <td><span class="warn">⚠</span> <span class="fruto-ornamental">Bulbo con alcaloides (no ingerir) · No grave</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Media</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Polinizadores nocturnos (esfíngidos), identidad costera</td>
+      <td><div class="total-score score-mid">5.0</div></td>
+      <td><div class="nota">Flor nocturna bellísima. Endémica de arenas cubanas. Bulbo con alcaloides: no plantar donde niños puedan desenterrar. Perfecto para borde ornamental a ≥50cm del juego.</div></td>
+    </tr>
+
+    <!-- 24. FILIGRANAS / LANTANA -->
+    <tr data-rank="24">
+      <td><div class="rank-cell rank-other">24</div></td>
+      <td><div class="name-common">Filigranas / Lantana</div><div class="name-scientific">Lantana camara, L. aculeata, L. canescens</div></td>
+      <td><span class="badge badge-shrub">Arbusto bajo</span></td>
+      <td>0.5–2 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Media</span></td>
+      <td><span class="uso-badge uso-borde">✔ Borde</span></td>
+      <td><span class="uso-badge uso-no">✗ No recom.</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:var(--ocre)">Multicolor, vistosa</span></td>
+      <td><span class="danger">⚠</span> <span class="fruto-toxico">Baya verde/negra TÓXICA para niños</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div><div class="star filled"></div></div><span style="font-size:10px;color:var(--verde-lima);margin-left:4px">Muy alta (mariposas)</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Imán de mariposas y colibríes (néctar); potencial invasora</td>
+      <td><div class="total-score score-mid">4.5</div></td>
+      <td><div class="nota">EXCLUIR de zona infantil: fruto tóxico para niños. L. camara es especie invasora potencial. L. canescens es nativa cubana más recomendable. Solo en parterres adultos.</div></td>
+    </tr>
+
+    <!-- 25. TOMATILLO HABANERO -->
+    <tr data-rank="25">
+      <td><div class="rank-cell rank-other">25</div></td>
+      <td><div class="name-common">Tomatillo habanero</div><div class="name-scientific">Solanum havanense</div></td>
+      <td><span class="badge badge-shrub">Arbusto herb.</span></td>
+      <td>0.5–1.5 m</td>
+      <td><span class="cross">✗</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Baja</span></td>
+      <td><span class="uso-badge uso-no">✗ No recom.</span></td>
+      <td><span class="uso-badge uso-no">✗ No recom.</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Lila pequeña</span></td>
+      <td><span class="danger">⚠</span> <span class="fruto-toxico">Baya roja/amarilla TÓXICA (solanina)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4);margin-left:4px">Baja</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Uso medicinal tradicional</td>
+      <td><div class="total-score score-low">3.0</div></td>
+      <td><div class="nota">Género Solanum: solanina presente en todos los tejidos. Fruto atractivo visualmente pero TÓXICO. Baja tolerancia salina. NO apto para ninguna zona de uso público infantil.</div></td>
+    </tr>
+
+    <!-- 26. ALELÍ -->
+    <tr data-rank="26">
+      <td><div class="rank-cell rank-other">26</div></td>
+      <td><div class="name-common">Alelí / Alelillo</div><div class="name-scientific">Rauvolfia tetraphylla</div></td>
+      <td><span class="badge badge-shrub">Arbusto</span></td>
+      <td>1–3 m</td>
+      <td><span class="check">✔</span></td>
+      <td><div class="sal-bar"><div class="sal-seg filled"></div><div class="sal-seg filled"></div><div class="sal-seg"></div><div class="sal-seg"></div><div class="sal-seg"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4)"> Baja-media</span></td>
+      <td><span class="uso-badge uso-no">⚠ Solo adultos</span></td>
+      <td><span class="uso-badge uso-no">✗ No recom.</span></td>
+      <td><span class="check">✔</span> <span style="font-size:10px;color:rgba(255,255,255,0.3)">Pequeña, blanca</span></td>
+      <td><span class="danger">⚠</span> <span class="fruto-toxico">Drupa roja · TODAS las partes TÓXICAS (reserpina, alcaloides)</span></td>
+      <td><div class="score-bar"><div class="star filled"></div><div class="star filled"></div><div class="star"></div><div class="star"></div><div class="star"></div></div><span style="font-size:10px;color:rgba(255,255,255,0.4);margin-left:4px">Baja</span></td>
+      <td style="font-size:10px;color:rgba(255,255,255,0.55)">Uso medicinal (reserpina), valor etnobotánico</td>
+      <td><div class="total-score score-low">2.5</div></td>
+      <td><div class="nota">Planta con alcaloides potentes en toda su estructura (reserpina). PROHIBIDO en zonas infantiles. Uso en jardín botánico o colección privada adulta. No recomendada para espacio urbano de uso público.</div></td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+<!-- FOOTER TÉCNICO -->
+<div class="section-title">Criterios de evaluación & Recomendaciones de diseño</div>
+
+<div class="footer">
+  <div class="footer-block">
+    <h3>Variables evaluadas (ponderación)</h3>
+    <ul>
+      <li>Tolerancia salina y viento costero (20%)</li>
+      <li>Seguridad para zonas infantiles (20%)</li>
+      <li>Servicios ecosistémicos urbanos (15%)</li>
+      <li>Biodiversidad: fauna & polinizadores (15%)</li>
+      <li>Carácter perennifolio (10%)</li>
+      <li>Valor ornamental / floración (10%)</li>
+      <li>Compatibilidad con infraestructura (10%)</li>
+    </ul>
+  </div>
+  <div class="footer-block">
+    <h3>Palette recomendada — Parterre</h3>
+    <ul>
+      <li>Caoba (sombra principal, estructural)</li>
+      <li>Guayacán / Guayacancillo (flor, policía)</li>
+      <li>Hibisco de costa (primera línea costera)</li>
+      <li>Sabicú (nitrógeno, copa amplia)</li>
+      <li>Cúrbana (segunda línea, aroma)</li>
+      <li>Guano de costa / Sabal (palmas singulares)</li>
+    </ul>
+  </div>
+  <div class="footer-block">
+    <h3>Palette recomendada — Zona infantil</h3>
+    <ul>
+      <li>Guayacancillo (árbol estructural seguro)</li>
+      <li>Hibisco de costa (sombra + flor)</li>
+      <li>Hicaco (fruto comestible didáctico)</li>
+      <li>Ponasí (arbusto borde, colibríes)</li>
+      <li>Careicillo de monte (fragancia, color)</li>
+      <li>Saúco amarillo (mariposas, baja altura)</li>
+      <li>Guano de costa / Sabal (palmas)</li>
+    </ul>
+  </div>
+  <div class="footer-block">
+    <h3>Alertas de seguridad</h3>
+    <ul>
+      <li>🔴 Alelí — EXCLUIR totalmente</li>
+      <li>🔴 Tomatillo — EXCLUIR totalmente</li>
+      <li>🟠 Avellano de costa — solo parterres</li>
+      <li>🟠 Lantana camara — solo adultos</li>
+      <li>🟡 Plumeria spp. — savia, supervisar</li>
+      <li>🟡 Lirio tararaco — bulbo, no desenterrar</li>
+    </ul>
+  </div>
+  <div class="footer-block">
+    <h3>Contexto técnico del sitio</h3>
+    <ul>
+      <li>Distancia Malecón: ~600 m</li>
+      <li>Aerosol marino: moderado-alto</li>
+      <li>Suelo: calizo-arenoso, drenaje libre</li>
+      <li>Clima: Aw tropical, 1200 mm/año</li>
+      <li>Período seco: Nov–Abr (crucial)</li>
+      <li>Vientos: NE dominantes, ráfagas N</li>
+    </ul>
+  </div>
+</div>
+
+<div class="watermark">INFRAESTRUCTURA VERDE URBANA · VEDADO HABANERO · EVALUACIÓN TÉCNICA DE ESPECIES NATIVAS</div>
+
+<script>
+function filterTable(type) {
+  const rows = document.querySelectorAll('#mainTable tbody tr');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  rows.forEach(row => {
+    let show = true;
+    const rank = parseInt(row.dataset.rank);
+    
+    if (type === 'parterre') show = row.dataset.parterre === '1';
+    else if (type === 'juegos') show = row.dataset.juegos === '1';
+    else if (type === 'top') show = rank <= 10;
+    else if (type === 'notox') show = row.dataset.notox === '1';
+    else if (type === 'evergr') show = row.dataset.evergr === '1';
+    
+    row.classList.toggle('hidden', !show);
+  });
+}
+</script>
+</body>
+</html>
